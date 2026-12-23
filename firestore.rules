@@ -1,0 +1,10 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function staff() { return request.auth != null && request.auth.uid in ['REPLACE_WITH_STAFF_UID']; }
+    match /menuItems/{id} { allow read: if true; allow write: if staff(); }
+    match /stock/{id} { allow read, write: if staff(); }
+    match /orders/{id} { allow read, write: if staff(); }
+    match /stockMovements/{id} { allow read, write: if staff(); }
+  }
+}
