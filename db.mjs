@@ -10,7 +10,24 @@ if(configured){
 }
 export const login=(email,password)=>a.signInWithEmailAndPassword(auth,email,password);
 export const logout=()=>a.signOut(auth);
-export const authChanged=fn=>configured?a.onAuthStateChanged(auth,fn):fn(null);
+export const authChanged = fn => {
+  if (!configured) return fn(null);
+
+  return a.onAuthStateChanged(auth, user => {
+    if (user) {
+      fn(user);
+    } else {
+      a.signInAnonymously(auth).catch(error => {
+        const message = document.getElementById("message");
+        if (message) {
+          message.hidden = false;
+          message.className = "notice error";
+          message.textContent = error.message;
+        }
+      });
+    }
+  });
+};
 const ref=(c,id)=>f.doc(db,c,id);
 export async function publicMenu(){if(!configured)return seedMenu;const s=await f.getDocs(f.collection(db,'menuItems'));return s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>a.sort-b.sort);}
 export async function initializeData(){
